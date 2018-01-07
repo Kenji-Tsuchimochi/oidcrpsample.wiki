@@ -32,3 +32,4 @@ sess.setAttribute("state", UUID.randomUUID().toString());
 sess.setAttribute("nonce", UUID.randomUUID().toString());
 ```
 41行目でHTMLを出力している。ブラウザでは下記の表示となる。
+![OIDCIndex出力結果](screenshot01.png)
