@@ -7,15 +7,15 @@ Webサーバの設定を変更できない場合はスクラッチで実装す�
 RPのサンプルについて解説する。<br />
 ソースコード内では、ライブラリを主にIdPへのリダイレクトURLおよびリクエストの組み立て、IDトークンの検証に使用している。<br />
 IdPは、 [OpenID Certified Mark](https://openid.net/certification/) を 取得している [Yahoo! ID連携 v2](https://developer.yahoo.co.jp/yconnect/v2/) を使用する。
-1. 使用するソースコードについて  
+1. 使用するソースコードについて<br />
 この章で使用するソースコードは
 https://github.com/Kenji-Tsuchimochi/oidcrpsample  
 で公開している
-1. ライブラリの入手方法について  
+1. ライブラリの入手方法について<br />
 Webブラウザで  
 https://developers.google.com/api-client-library/java/google-oauth-java-client/download  
 を表示し、google-oauth-java-client-featured.zip のリンクをクリックする
-1. 各クラスの役割について  
+1. 各クラスの役割について<br />
 各クラスの役割は下記の通りとなっている<br />
 
 |クラス名|役割|
