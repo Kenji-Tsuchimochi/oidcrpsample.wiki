@@ -258,5 +258,6 @@ pw.println(userInfoJsonStr);
 pw.flush();
 pw.close();
 ```
+ブラウザでの出力は下記の通りである。
 ![OIDCCallback出力結果](screenshot02.png)
 以上
