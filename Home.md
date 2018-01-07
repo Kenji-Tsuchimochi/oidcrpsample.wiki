@@ -146,3 +146,89 @@ public static String getUserInfo(String accessToken) throws IOException {
     }
 }
 ```
+6. OIDCCallback#doGetメソッド
+まず、セッションのstate値とリクエストパラメータのstate値が一致していることを確認する。<br />
+nonceについても後の検証のために取得しておく
+```java
+String state = String.valueOf(sess.getAttribute("state"));
+String nonce = String.valueOf(sess.getAttribute("nonce"));
+
+//セッションに入っているstateとリクエストパラメータで渡ってくるstateが一致していることを確認
+if( ! state.equals(req.getParameter("state"))) {
+    res.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid state");
+    return;
+}
+```
+次に認可コードを取得する
+```java
+//認可コードがリクエストパラメータに存在していることを確認
+String code = req.getParameter("code");
+if(code == null || code.isEmpty()) {
+    res.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid code");
+    return;
+}
+```
+トークンエンドポイントへアクセスし、アクセストークンとIDトークンを取得する
+```java
+//トークンエンドポイントへのリクエストを生成する
+AuthorizationCodeTokenRequest authreq = new AuthorizationCodeTokenRequest(
+        new NetHttpTransport()
+        , new JacksonFactory()
+        , new GenericUrl(OIDCConsts.TOKEN_URL)
+        , code
+);
+authreq.setRedirectUri(OIDCConsts.REDIRECT_SERVER + req.getContextPath() + OIDCConsts.REDIRECT_URI)
+.setClientAuthentication(
+    new BasicAuthentication( OIDCConsts.CLIENT_ID, OIDCConsts.CLIENT_SECRET )
+);
+
+//トークンエンドポイントへリクエストを送出する
+HttpResponse httpres =  authreq.executeUnparsed();
+
+//レスポンスを取得し、パースする
+IdTokenResponse idtokenres = httpres.parseAs(IdTokenResponse.class);
+
+//レスポンスに含まれるアクセストークンを取得する
+String accessToken = idtokenres.getAccessToken();
+
+//IDトークンを取得する
+IdToken idToken = IdToken.parse(idtokenres.getFactory(), idtokenres.getIdToken());
+```
+IDトークンを検証する。[OpenID Connect Core](http://openid-foundation-japan.github.io/openid-connect-core-1_0.ja.html#IDTokenValidation)に記述されている手順で検証を行う
+```java
+//IDトークンの署名を検証する
+if( ! idToken.verifySignature(OIDCUtil.getYConnectPublicKey(idToken.getHeader().getKeyId()))) {
+    res.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid signature");
+    return;
+}
+//iss値の検証
+if( ! idToken.verifyIssuer(Arrays.asList(OIDCConsts.ISSUER_URL))) {
+    res.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid issuer");
+    return;
+}
+//aud値の検証
+if( ! idToken.verifyAudience(Arrays.asList(OIDCConsts.CLIENT_ID))) {
+    res.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid audience");
+    return;
+}
+//セッションに入っているnonceとIDトークンに入っているnonceが一致していることを検証
+if( ! nonce.equals(idToken.getPayload().getNonce())) {
+    res.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid nonce");
+    return;
+}
+//at_hathの検証
+if( ! OIDCUtil.getAtHash(accessToken).equals(idToken.getPayload().getAccessTokenHash())) {
+    res.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid at_hash");
+    return;
+}
+//exp値の検証
+if( ! idToken.verifyExpirationTime(System.currentTimeMillis(),0)) {
+    res.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid Expiration Time");
+    return;
+}
+//iat値の検証
+if( ! idToken.verifyIssuedAtTime(System.currentTimeMillis(), 600)) {
+    res.sendError(HttpServletResponse.SC_FORBIDDEN,"Invalid Issued At");
+    return;
+}
+```
