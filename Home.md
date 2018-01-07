@@ -76,3 +76,15 @@ url.setRedirectUri(redirectUri.build());
 ```java
 res.sendRedirect(url.build());
 ```
+3. OIDCUtil#getAtHashメソッド<br />
+IDトークン検証時のアクセストークン置き換え攻撃の検知のためのトークンのハッシュ値(at_hash)を取得するメソッドである。<br />
+IdPより取得したアクセストークンをIDトークンのヘッダ部分に含まれるalg値でハッシュ化し、<br />
+その前半分をBase64URLエンコードしたものを返却する。
+```java
+public static String getAtHash(String accessToken) {
+    byte[] hashedbytes = DigestUtils.sha256(accessToken);
+    byte[] hashedbyteshalf = new byte[hashedbytes.length/2];
+    System.arraycopy(hashedbytes, 0, hashedbyteshalf, 0, hashedbyteshalf.length);
+    return Base64.encodeBase64URLSafeString(hashedbyteshalf);
+}
+```
