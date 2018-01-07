@@ -27,7 +27,7 @@ https://developers.google.com/api-client-library/java/google-oauth-java-client/d
 
 各クラスのメソッドの解説は下記の通り<br />
 1. OIDCIndex#doGetメソッド<br />
-38行目、39行目でstateおよびnonceの設定をしている。両者ともエンドユーザ毎に、容易に推測できず重複しない値を設定する。
+下記のコードでstateおよびnonceの設定をしている。両者ともエンドユーザ毎に、容易に推測できず重複しない値を設定する。
 ```java
 sess.setAttribute("state", UUID.randomUUID().toString());
 sess.setAttribute("nonce", UUID.randomUUID().toString());
@@ -35,7 +35,7 @@ sess.setAttribute("nonce", UUID.randomUUID().toString());
 41行目以降でHTMLを出力している。ブラウザでは下記の表示となる。<br />
 ![OIDCIndex出力結果](screenshot01.png)<br />
 2. OIDCStart#doGetメソッド<br />
-33行目までは、stateおよびnonceがセッションに格納されているかチェックしている。
+下記のコードでstateおよびnonceがセッションに格納されているかチェックしている。
 ```java
 HttpSession sess = req.getSession();
 if(sess == null || sess.getAttribute("state") == null || sess.getAttribute("nonce") == null) {
@@ -72,7 +72,7 @@ GenericUrl redirectUri = new GenericUrl("http://localhost:8080" + req.getContext
 redirectUri.appendRawPath(OIDCConsts.REDIRECT_URI);
 url.setRedirectUri(redirectUri.build());
 ``` 
-55行目で認可コードサーバにリダイレクトしている
+最後の行で認可コードサーバにリダイレクトしている
 ```java
 res.sendRedirect(url.build());
 ```
@@ -88,7 +88,7 @@ public static String getAtHash(String accessToken) {
     return Base64.encodeBase64URLSafeString(hashedbyteshalf);
 }
 ```
-4. OIDCUtil#
+4. OIDCUtil#getYConnectPublicKeyメソッド<br />
 Yahoo! ID連携のPublic Keysエンドポイントにアクセスし、IDトークン検証用の公開鍵を取得する。
 公開鍵を別の方法で取得しているのであればこの部分は必要ない。
 ```java
@@ -121,7 +121,8 @@ public static PublicKey getYConnectPublicKey(String kid) throws IOException, NoS
     }
 }
 ```
-5. 
+5. OIDCUtil#getUserInfoメソッド<br />
+Yahoo! ID連携の属性取得APIにアクセスするメソッド。下記コメントにある通り、Authorizationヘッダに、Bearerトークン形式でアクセストークンを設定する必要がある。
 ```java
 public static String getUserInfo(String accessToken) throws IOException {
     URL url = new URL(OIDCConsts.USER_INFO_API_URL);
