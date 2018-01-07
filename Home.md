@@ -78,8 +78,8 @@ res.sendRedirect(url.build());
 ```
 3. OIDCUtil#getAtHashメソッド<br />
 IDトークン検証時のアクセストークン置き換え攻撃の検知のためのトークンのハッシュ値(at_hash)を取得するメソッドである。<br />
-IdPより取得したアクセストークンをIDトークンのヘッダ部分に含まれるalg値でハッシュ化し、<br />
-その前半分をBase64URLエンコードしたものを返却する。
+IdPより取得したアクセストークンをIDトークンのヘッダ部分に含まれるalg値に対応する。でハッシュ化し、<br />
+その前半分をBase64URLエンコードしたものを返却する。下記の場合はSHA256を使用している
 ```java
 public static String getAtHash(String accessToken) {
     byte[] hashedbytes = DigestUtils.sha256(accessToken);
