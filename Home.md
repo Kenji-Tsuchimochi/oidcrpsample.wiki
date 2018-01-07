@@ -8,7 +8,7 @@ IdPは、 [OpenID Certified Mark](https://openid.net/certification/) を 取得
 1. 使用するソースコードについて<br />
 この章で使用するソースコードは
 https://github.com/Kenji-Tsuchimochi/oidcrpsample  
-で公開している
+で公開している。使用する際は、OIDCConsts.CLIENT_ID と、OIDCConsts.CLIENT_SECRET の値を変更する。
 1. ライブラリの入手方法について<br />
 Webブラウザで  
 https://developers.google.com/api-client-library/java/google-oauth-java-client/download  
