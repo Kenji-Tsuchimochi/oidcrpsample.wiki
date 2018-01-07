@@ -24,13 +24,13 @@ https://developers.google.com/api-client-library/java/google-oauth-java-client/d
 |OIDCCallback|エンドユーザの認可が正常終了した場合にIdPからコールバックされるページ。<br />1. アクセストークンの取得<br />2. IdTokenの検証<br />3. UserInfoAPIの実行<br >を行う|
 |OIDCUtil|ユーティリティクラス。at_hash検証用の文字列の作成、公開鍵の取得、UserInfoAPIの呼び出しを行う|
 |OIDCConsts|定数を管理するクラス|
-1. 各クラスのメソッドの解説は下記の通り<br />
-  1. OIDCIndex#doGetメソッド
-  38行目、39行目でstateおよびnonceの設定をしている。両者ともエンドユーザ毎に、容易に推測できず重複しない値を設定する。
+各クラスのメソッドの解説は下記の通り<br />
+1. OIDCIndex#doGetメソッド
+38行目、39行目でstateおよびnonceの設定をしている。両者ともエンドユーザ毎に、容易に推測できず重複しない値を設定する。
 ```java
 sess.setAttribute("state", UUID.randomUUID().toString());
 sess.setAttribute("nonce", UUID.randomUUID().toString());
 ```
-  41行目以降でHTMLを出力している。ブラウザでは下記の表示となる。
-  ![OIDCIndex出力結果](screenshot01.png)
-  1. OIDCStart#doGetメソッド
+41行目以降でHTMLを出力している。ブラウザでは下記の表示となる。<br />
+![OIDCIndex出力結果](screenshot01.png)<br />
+2. OIDCStart#doGetメソッド<br />
