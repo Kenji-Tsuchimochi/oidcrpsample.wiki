@@ -79,12 +79,45 @@ res.sendRedirect(url.build());
 3. OIDCUtil#getAtHashメソッド<br />
 IDトークン検証時のアクセストークン置き換え攻撃の検知のためのトークンのハッシュ値(at_hash)を取得するメソッドである。<br />
 IdPより取得したアクセストークンをIDトークンのヘッダ部分に含まれるalg値に対応する。でハッシュ化し、<br />
-その前半分をBase64URLエンコードしたものを返却する。下記の場合はSHA256を使用している
+その前半分をBase64URLエンコードしたものを返却する。下記の場合はSHA256を使用している。
 ```java
 public static String getAtHash(String accessToken) {
     byte[] hashedbytes = DigestUtils.sha256(accessToken);
     byte[] hashedbyteshalf = new byte[hashedbytes.length/2];
     System.arraycopy(hashedbytes, 0, hashedbyteshalf, 0, hashedbyteshalf.length);
     return Base64.encodeBase64URLSafeString(hashedbyteshalf);
+}
+```
+4. OIDCUtil#
+Yahoo! ID連携のPublic Keysエンドポイントにアクセスし、IDトークン検証用の公開鍵を取得する。
+公開鍵を別の方法で取得しているのであればこの部分は必要ない。
+```java
+public static PublicKey getYConnectPublicKey(String kid) throws IOException, NoSuchAlgorithmException, InvalidKeySpecException {
+    //Public Key エンドポイントにアクセス
+    URL url = new URL(OIDCConsts.PUBKEY_URL);
+    HttpsURLConnection conn = (HttpsURLConnection)url.openConnection();
+
+    if(conn.getResponseCode() == HttpsURLConnection.HTTP_OK) {
+        //JSON形式で返却されるのパースする
+        JsonParser parser = new JsonParser();
+        JsonObject obj = parser.parse(new InputStreamReader(conn.getInputStream())).getAsJsonObject();
+
+        //kidに対応する公開鍵文字列を取得する
+        String pubkeystr = obj.get(kid).getAsString();
+
+        KeyFactory kf = KeyFactory.getInstance("RSA");
+
+        //公開鍵文字列に含まれる余分な文字列を削除する
+        pubkeystr = pubkeystr.replaceAll("\\n", "").replace("-----BEGIN PUBLIC KEY-----", "").replace("-----END PUBLIC KEY-----", "");
+
+        //PublicKeyインスタンスを生成する
+        X509EncodedKeySpec keySpecX509 = new X509EncodedKeySpec(Base64.decodeBase64(pubkeystr));
+        PublicKey pubKey = (PublicKey) kf.generatePublic(keySpecX509);
+
+        return pubKey;
+    }
+    else {
+        return null;
+    }
 }
 ```
