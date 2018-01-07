@@ -4,7 +4,7 @@ RPの実装方法には、OpenID Connect と SCIM の エンタープライズ�
 の付録C.5にあるようにApacheのmod_auth_openidcを使用した方法があるが、<br />
 Webサーバの設定を変更できない場合はスクラッチで実装する必要がある。<br />
 この章では Google社が提供しているOAuthのJavaライブラリを使用して作成したRPのサンプルについて解説する。<br />
-ソースコード内では、主にIdPへのリダイレクトURL、リクエストの組み立て、およびIDトークンの検証に使用している。<br />
+ソースコード内では、ライブラリを主にIdPへのリダイレクトURLおよびリクエストの組み立て、IDトークンの検証に使用している。<br />
 IdPは、 [OpenID Certified Mark](https://openid.net/certification/) を 取得している [Yahoo! ID連携 v2](https://developer.yahoo.co.jp/yconnect/v2/) を使用する。
 1. 使用するソースコードについて  
 この章で使用するソースコードは
