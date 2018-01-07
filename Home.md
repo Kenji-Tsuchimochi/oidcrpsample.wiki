@@ -72,3 +72,7 @@ GenericUrl redirectUri = new GenericUrl("http://localhost:8080" + req.getContext
 redirectUri.appendRawPath(OIDCConsts.REDIRECT_URI);
 url.setRedirectUri(redirectUri.build());
 ``` 
+55行目で認可コードサーバにリダイレクトしている
+```java
+res.sendRedirect(url.build());
+```
