@@ -16,7 +16,7 @@ Webブラウザで
 https://developers.google.com/api-client-library/java/google-oauth-java-client/download  
 を表示し、google-oauth-java-client-featured.zip のリンクをクリックする
 1. 各クラスの役割について<br />
-各クラスの役割は下記の通りとなっている<br />
+各クラスの役割は下記の通り<br />
 
 |クラス名|役割|
 |---|---|
@@ -48,7 +48,7 @@ pw.println("</html>");
 pw.flush();
 pw.close();
 ```
-ブラウザでは下記の表示となる。<br />
+ブラウザでの出力は下記の通り<br />
 ![OIDCIndex出力結果](screenshot01.png)<br />
 2. OIDCStart#doGetメソッド<br />
 stateおよびnonceがセッションに格納されているかチェックしている。
@@ -259,6 +259,6 @@ pw.println(userInfoJsonStr);
 pw.flush();
 pw.close();
 ```
-ブラウザでの出力は下記の通りである。
+ブラウザでの出力は下記の通り
 ![OIDCCallback出力結果](screenshot02.png)
 以上
