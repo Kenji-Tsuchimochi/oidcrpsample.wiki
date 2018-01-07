@@ -121,3 +121,27 @@ public static PublicKey getYConnectPublicKey(String kid) throws IOException, NoS
     }
 }
 ```
+5. 
+```java
+public static String getUserInfo(String accessToken) throws IOException {
+    URL url = new URL(OIDCConsts.USER_INFO_API_URL);
+    HttpsURLConnection conn = (HttpsURLConnection)url.openConnection();
+
+    //Authorizationヘッダに、Bearerトークン形式でアクセストークンを設定する
+    conn.setRequestProperty("Authorization", "Bearer " + accessToken);
+
+    if(conn.getResponseCode() == HttpsURLConnection.HTTP_OK) {
+        BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+        StringBuilder sb = new StringBuilder();
+        String line = null;
+        while((line = br.readLine()) != null) {
+            sb.append(line);
+        }
+
+        return sb.toString();
+    }
+    else {
+        return null;
+    }
+}
+```
