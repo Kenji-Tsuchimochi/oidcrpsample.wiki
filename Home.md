@@ -161,7 +161,7 @@ public static String getUserInfo(String accessToken) throws IOException {
     }
 }
 ```
-6. OIDCCallback#doGetメソッド
+6. OIDCCallback#doGetメソッド<br />
 まず、セッションのstate値とリクエストパラメータのstate値が一致していることを確認する。<br />
 nonceについても後の検証のために取得しておく
 ```java
