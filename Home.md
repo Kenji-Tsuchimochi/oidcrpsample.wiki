@@ -27,15 +27,30 @@ https://developers.google.com/api-client-library/java/google-oauth-java-client/d
 
 各クラスのメソッドの解説は下記の通り<br />
 1. OIDCIndex#doGetメソッド<br />
-下記のコードでstateおよびnonceの設定をしている。両者ともエンドユーザ毎に、容易に推測できず重複しない値を設定する。
+stateおよびnonceの設定行う。両者ともエンドユーザ毎に、容易に推測できず重複しない値を設定する。
 ```java
 sess.setAttribute("state", UUID.randomUUID().toString());
 sess.setAttribute("nonce", UUID.randomUUID().toString());
 ```
-41行目以降でHTMLを出力している。ブラウザでは下記の表示となる。<br />
+認可コードフローを開始するためのリンクを出力する
+```java
+PrintWriter pw = new PrintWriter(res.getOutputStream());
+pw.println("<!DOCTYPE html>");
+pw.println("<html lang=\"ja\">");
+pw.println("<head>");
+pw.println("<title>OpenID Connect RPサンプル</title>");
+pw.println("</head>");
+pw.println("<body>");
+pw.println("<a href=\"" + req.getContextPath() + "/start" + "\">Yahoo! ID連携 で認証</a>");
+pw.println("</body>");
+pw.println("</html>");
+pw.flush();
+pw.close();
+```
+ブラウザでは下記の表示となる。<br />
 ![OIDCIndex出力結果](screenshot01.png)<br />
 2. OIDCStart#doGetメソッド<br />
-下記のコードでstateおよびnonceがセッションに格納されているかチェックしている。
+stateおよびnonceがセッションに格納されているかチェックしている。
 ```java
 HttpSession sess = req.getSession();
 if(sess == null || sess.getAttribute("state") == null || sess.getAttribute("nonce") == null) {
@@ -53,7 +68,7 @@ else {
     }
 (以下省略)
 ```
-また、35行目からの下記の行は認可コードリクエストに必要なパラメータを設定している
+認可コードリクエストに必要なパラメータを設定する
 ```java
 //response_typeパラメータを設定
 url.setResponseTypes(Arrays.asList("code"));
@@ -72,7 +87,7 @@ GenericUrl redirectUri = new GenericUrl("http://localhost:8080" + req.getContext
 redirectUri.appendRawPath(OIDCConsts.REDIRECT_URI);
 url.setRedirectUri(redirectUri.build());
 ``` 
-最後の行で認可コードサーバにリダイレクトしている
+認可コードサーバにリダイレクトする
 ```java
 res.sendRedirect(url.build());
 ```
@@ -194,7 +209,7 @@ String accessToken = idtokenres.getAccessToken();
 //IDトークンを取得する
 IdToken idToken = IdToken.parse(idtokenres.getFactory(), idtokenres.getIdToken());
 ```
-IDトークンを検証する。[OpenID Connect Core](http://openid-foundation-japan.github.io/openid-connect-core-1_0.ja.html#IDTokenValidation)に記述されている手順で検証を行う
+IDトークンを検証する。[OpenID Connect Core仕様書](http://openid-foundation-japan.github.io/openid-connect-core-1_0.ja.html#IDTokenValidation)に記述されている手順で検証を行う
 ```java
 //IDトークンの署名を検証する
 if( ! idToken.verifySignature(OIDCUtil.getYConnectPublicKey(idToken.getHeader().getKeyId()))) {
@@ -232,3 +247,16 @@ if( ! idToken.verifyIssuedAtTime(System.currentTimeMillis(), 600)) {
     return;
 }
 ```
+最後にUserInfoAPIにアクセスし、結果を出力する
+```java
+//UserInfoAPIにアクセスし、結果を出力
+String userInfoJsonStr = OIDCUtil.getUserInfo(accessToken);
+res.setContentType("text/plain");
+res.setCharacterEncoding("UTF-8");
+PrintWriter pw = new PrintWriter(res.getOutputStream());
+pw.println(userInfoJsonStr);
+pw.flush();
+pw.close();
+```
+
+以上
