@@ -1,9 +1,9 @@
-# Google OAuth Client Library for Java を使用したOpenID Connect RP実装について
+# OpenID Connect RPをJava Servletで作成する
 RPの実装方法には、[OpenID ConnectとSCIMのエンタープライズ実装ガイドライン](https://www.openid.or.jp/news/eiwg_implementation_guideline_1.0.pdf)
 の付録C.5にあるように<br />
-Apacheのmod_auth_openidcを使用した方法があるが、Webサーバの設定を変更できない場合はスクラッチで実装する必要がある。<br />
-この章では Google社が提供しているOAuthのJavaライブラリを使用して作成したRPのサンプルについて解説する。<br />
-ソースコード内では、ライブラリを主にIdPへのリダイレクトURLおよびリクエストの組み立て、IDトークンの検証に使用している。<br />
+Apacheのmod_auth_openidcを使用した方法があるが、ここではJava Servletとしてスクラッチで実装する方法について記述する。<br />
+作成に当たってはGoogle社が提供しているOAuthのJavaライブラリを使用している。<br />
+このソースコードの中ではライブラリを、主にIdPへのリダイレクトURLおよびリクエストの組み立て、IDトークンの検証に使用している。<br />
 IdPは、 [OpenID Certified Mark](https://openid.net/certification/) を 取得している [Yahoo! ID連携 v2](https://developer.yahoo.co.jp/yconnect/v2/) を使用する。
 1. 使用するソースコードについて<br />
 この章で使用するソースコードは
