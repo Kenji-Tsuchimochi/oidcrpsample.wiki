@@ -1,4 +1,4 @@
-# OpenID Connect RPをJava Servletで作成する
+# OpenID Connect RPをJava Servletで実装する
 RPの実装方法には、[OpenID ConnectとSCIMのエンタープライズ実装ガイドライン](https://www.openid.or.jp/news/eiwg_implementation_guideline_1.0.pdf)
 の付録C.5にあるように
 Apacheのmod_auth_openidcを使用した方法があるが、ここではJava Servletとしてスクラッチで実装する方法について記述する。<br />
