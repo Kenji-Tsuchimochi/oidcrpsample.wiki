@@ -1,20 +1,20 @@
-# OpenID Connect RPをJava Servletで実装する
+# Java Servletで実装したOpenID Connect RP
 RPの実装方法には、[OpenID ConnectとSCIMのエンタープライズ実装ガイドライン](https://www.openid.or.jp/news/eiwg_implementation_guideline_1.0.pdf)
 の付録C.5にあるように
-Apacheのmod_auth_openidcを使用した方法があるが、ここではJava Servletとしてスクラッチで実装する方法について記述する。<br />
-作成に当たってはGoogle社が提供しているOAuthのJavaライブラリを使用している。<br />
-このソースコードの中ではライブラリを、主にIdPへのリダイレクトURLおよびリクエストの組み立て、IDトークンの検証に使用している。<br />
-IdPは、 [OpenID Certified Mark](https://openid.net/certification/) を 取得している [Yahoo! ID連携 v2](https://developer.yahoo.co.jp/yconnect/v2/) を使用する。
+Apacheのmod_auth_openidcを使用した方法がありますが、ここではJava Servletとしてスクラッチで実装する方法について記述します。<br />
+作成に当たってはGoogle社が提供しているOAuthのJavaライブラリを使用しています。<br />
+このソースコードの中ではライブラリを、主にIdPへのリダイレクトURLおよびリクエストの組み立て、IDトークンの検証に使用しています。<br />
+IdPは、 [OpenID Certified Mark](https://openid.net/certification/) を 取得している [Yahoo! ID連携 v2](https://developer.yahoo.co.jp/yconnect/v2/) を使用します。
 1. 使用するソースコードについて<br />
 この章で使用するソースコードは
 https://github.com/Kenji-Tsuchimochi/oidcrpsample  
-で公開している。使用する際は、OIDCConsts.CLIENT_ID と、OIDCConsts.CLIENT_SECRET の値を変更する。
+で公開しています。使用する際は、OIDCConsts.CLIENT_ID と、OIDCConsts.CLIENT_SECRET の値を変更して下さい。
 1. ライブラリの入手方法について<br />
 Webブラウザで  
 https://developers.google.com/api-client-library/java/google-oauth-java-client/download  
-を表示し、google-oauth-java-client-featured.zip のリンクをクリックする
+を表示し、google-oauth-java-client-featured.zip のリンクをクリックして下さい。
 1. 各クラスの役割について<br />
-各クラスの役割は下記の通り<br />
+各クラスの役割は下記の通りです<br />
 
 |クラス名|役割|
 |---|---|
@@ -24,7 +24,7 @@ https://developers.google.com/api-client-library/java/google-oauth-java-client/d
 |OIDCUtil|ユーティリティクラス。at_hash検証用の文字列の作成、公開鍵の取得、UserInfoAPIの呼び出しを行う|
 |OIDCConsts|定数を管理するクラス|
 
-各クラスのメソッドの解説は下記の通り<br />
+各クラスのメソッドの解説は下記の通りです<br />
 1. OIDCIndex#doGetメソッド<br />
 stateおよびnonceの設定行う。両者ともエンドユーザ毎に、容易に推測できず重複しない値を設定する。
 ```java
@@ -46,7 +46,7 @@ pw.println("</html>");
 pw.flush();
 pw.close();
 ```
-ブラウザでの出力は下記の通り<br />
+ブラウザでの出力は下記の通りです<br />
 ![OIDCIndex出力結果](screenshot01.png)<br />
 2. OIDCStart#doGetメソッド<br />
 stateおよびnonceがセッションに格納されているかチェックしている。
@@ -91,9 +91,9 @@ url.setRedirectUri(redirectUri.build());
 res.sendRedirect(url.build());
 ```
 3. OIDCUtil#getAtHashメソッド<br />
-IDトークン検証時のアクセストークン置き換え攻撃の検知のためのトークンのハッシュ値(at_hash)を取得するメソッドである。<br />
-IdPより取得したアクセストークンをIDトークンのヘッダ部分に含まれるalg値に対応する。でハッシュ化し、<br />
-その前半分をBase64URLエンコードしたものを返却する。下記の場合はSHA256を使用している。
+IDトークン検証時のアクセストークン置き換え攻撃の検知のためのトークンのハッシュ値(at_hash)を取得するメソッドです。<br />
+IdPより取得したアクセストークンをIDトークンのヘッダ部分に含まれるalg値に対応する関数でハッシュ化し、<br />
+その前半分をBase64URLエンコードしたものを返却します。下記の場合はSHA256を使用しています。
 ```java
 public static String getAtHash(String accessToken) {
     byte[] hashedbytes = DigestUtils.sha256(accessToken);
@@ -103,8 +103,8 @@ public static String getAtHash(String accessToken) {
 }
 ```
 4. OIDCUtil#getYConnectPublicKeyメソッド<br />
-Yahoo! ID連携のPublic Keysエンドポイントにアクセスし、IDトークン検証用の公開鍵を取得する。
-公開鍵を別の方法で取得しているのであればこの部分は必要ない。
+Yahoo! ID連携のPublic Keysエンドポイントにアクセスし、IDトークン検証用の公開鍵を取得します。
+公開鍵を別の方法で取得しているのであればこの部分は必要ありません。
 ```java
 public static PublicKey getYConnectPublicKey(String kid) throws IOException, NoSuchAlgorithmException, InvalidKeySpecException {
     //Public Key エンドポイントにアクセス
@@ -136,7 +136,7 @@ public static PublicKey getYConnectPublicKey(String kid) throws IOException, NoS
 }
 ```
 5. OIDCUtil#getUserInfoメソッド<br />
-Yahoo! ID連携の属性取得APIにアクセスするメソッド。下記コメントにある通り、Authorizationヘッダに、Bearerトークン形式でアクセストークンを設定する必要がある。
+Yahoo! ID連携の属性取得APIにアクセスするメソッド。下記コメントにある通り、Authorizationヘッダに、Bearerトークン形式でアクセストークンを設定する必要があります。
 ```java
 public static String getUserInfo(String accessToken) throws IOException {
     URL url = new URL(OIDCConsts.USER_INFO_API_URL);
@@ -161,8 +161,8 @@ public static String getUserInfo(String accessToken) throws IOException {
 }
 ```
 6. OIDCCallback#doGetメソッド<br />
-まず、セッションのstate値とリクエストパラメータのstate値が一致していることを確認する。<br />
-nonceについても後の検証のために取得しておく
+まず、セッションのstate値とリクエストパラメータのstate値が一致していることを確認します。<br />
+nonceについても後の検証のために取得しておきます
 ```java
 String state = String.valueOf(sess.getAttribute("state"));
 String nonce = String.valueOf(sess.getAttribute("nonce"));
@@ -173,7 +173,7 @@ if( ! state.equals(req.getParameter("state"))) {
     return;
 }
 ```
-次に認可コードを取得する
+次に認可コードを取得します
 ```java
 //認可コードがリクエストパラメータに存在していることを確認
 String code = req.getParameter("code");
@@ -182,7 +182,7 @@ if(code == null || code.isEmpty()) {
     return;
 }
 ```
-トークンエンドポイントへアクセスし、アクセストークンとIDトークンを取得する
+トークンエンドポイントへアクセスし、アクセストークンとIDトークンを取得します
 ```java
 //トークンエンドポイントへのリクエストを生成する
 AuthorizationCodeTokenRequest authreq = new AuthorizationCodeTokenRequest(
@@ -246,7 +246,7 @@ if( ! idToken.verifyIssuedAtTime(System.currentTimeMillis(), 600)) {
     return;
 }
 ```
-最後にUserInfoAPIにアクセスし、結果を出力する
+最後にUserInfoAPIにアクセスし、結果を出力します
 ```java
 //UserInfoAPIにアクセスし、結果を出力
 String userInfoJsonStr = OIDCUtil.getUserInfo(accessToken);
@@ -257,6 +257,6 @@ pw.println(userInfoJsonStr);
 pw.flush();
 pw.close();
 ```
-ブラウザでの出力は下記の通り
+ブラウザでの出力は下記の通りです
 ![OIDCCallback出力結果](screenshot02.png)
 以上
