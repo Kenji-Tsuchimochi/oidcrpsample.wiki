@@ -26,12 +26,12 @@ https://developers.google.com/api-client-library/java/google-oauth-java-client/d
 
 各クラスのメソッドの解説は下記の通りです<br />
 1. OIDCIndex#doGetメソッド<br />
-stateおよびnonceの設定行う。両者ともエンドユーザ毎に、容易に推測できず重複しない値を設定する。
+stateおよびnonceの設定行います。両者ともエンドユーザ毎に、容易に推測できず重複しない値を設定して下さい。
 ```java
 sess.setAttribute("state", UUID.randomUUID().toString());
 sess.setAttribute("nonce", UUID.randomUUID().toString());
 ```
-認可コードフローを開始するためのリンクを出力する
+認可コードフローを開始するためのリンクを出力します
 ```java
 PrintWriter pw = new PrintWriter(res.getOutputStream());
 pw.println("<!DOCTYPE html>");
@@ -49,7 +49,7 @@ pw.close();
 ブラウザでの出力は下記の通りです<br />
 ![OIDCIndex出力結果](screenshot01.png)<br />
 2. OIDCStart#doGetメソッド<br />
-stateおよびnonceがセッションに格納されているかチェックしている。
+stateおよびnonceがセッションに格納されているかチェックしています。
 ```java
 HttpSession sess = req.getSession();
 if(sess == null || sess.getAttribute("state") == null || sess.getAttribute("nonce") == null) {
@@ -67,7 +67,7 @@ else {
     }
 (以下省略)
 ```
-認可コードリクエストに必要なパラメータを設定する
+認可コードリクエストに必要なパラメータを設定します
 ```java
 //response_typeパラメータを設定
 url.setResponseTypes(Arrays.asList("code"));
@@ -86,7 +86,7 @@ GenericUrl redirectUri = new GenericUrl("http://localhost:8080" + req.getContext
 redirectUri.appendRawPath(OIDCConsts.REDIRECT_URI);
 url.setRedirectUri(redirectUri.build());
 ``` 
-認可コードサーバにリダイレクトする
+認可コードサーバにリダイレクトします
 ```java
 res.sendRedirect(url.build());
 ```
@@ -208,7 +208,7 @@ String accessToken = idtokenres.getAccessToken();
 //IDトークンを取得する
 IdToken idToken = IdToken.parse(idtokenres.getFactory(), idtokenres.getIdToken());
 ```
-IDトークンを検証する。[OpenID Connect Core仕様書](http://openid-foundation-japan.github.io/openid-connect-core-1_0.ja.html#IDTokenValidation)に記述されている手順で検証を行う
+IDトークンを検証します。[OpenID Connect Core仕様書](http://openid-foundation-japan.github.io/openid-connect-core-1_0.ja.html#IDTokenValidation)に記述されている手順で検証を行います。
 ```java
 //IDトークンの署名を検証する
 if( ! idToken.verifySignature(OIDCUtil.getYConnectPublicKey(idToken.getHeader().getKeyId()))) {
