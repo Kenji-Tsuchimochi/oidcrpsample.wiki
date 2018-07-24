@@ -48,7 +48,7 @@ pw.flush();
 pw.close();
 ```
 ブラウザでの出力は下記の通りです<br />
-![OIDCIndex出力結果](screenshot01.png)<br />
+![OIDCIndex出力結果](https://user-images.githubusercontent.com/33536809/43153586-9fbd331c-8fac-11e8-8bca-67be7be799ed.png)<br />
 2. OIDCStart#doGetメソッド<br />
 stateおよびnonceがセッションに格納されているかチェックしています。
 ```java
@@ -251,5 +251,5 @@ pw.flush();
 pw.close();
 ```
 ブラウザでの出力は下記の通りです
-![OIDCCallback出力結果](screenshot02.png)
+![OIDCCallback出力結果](https://user-images.githubusercontent.com/33536809/43153742-187cde10-8fad-11e8-9c2c-5c9f3df17ad9.png)
 以上
