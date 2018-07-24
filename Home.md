@@ -4,11 +4,11 @@ RPの実装方法には、[OpenID ConnectとSCIMのエンタープライズ実�
 Apacheのmod_auth_openidcを使用した方法がありますが、ここではJava Servletとしてスクラッチで実装する方法について記述します。<br />
 作成に当たってはGoogle社が提供しているOAuthのJavaライブラリを使用しています。<br />
 このソースコードの中ではライブラリを、主にIdPへのリダイレクトURLおよびリクエストの組み立て、IDトークンの検証に使用しています。<br />
-IdPは、 [OpenID Certified Mark](https://openid.net/certification/) を 取得している [Yahoo! ID連携 v2](https://developer.yahoo.co.jp/yconnect/v2/) を使用します。
+IdPは、 OpenAM を使用します。
 1. 使用するソースコードについて<br />
 この章で使用するソースコードは
-https://github.com/Kenji-Tsuchimochi/oidcrpsample  
-で公開しています。使用する際は、OIDCConsts.CLIENT_ID と、OIDCConsts.CLIENT_SECRET の値を変更して下さい。
+https://github.com/Kenji-Tsuchimochi/oidcrpsampleam  
+で公開しています。使用する際は、OIDCConstsで定義されている値を変更して下さい。
 1. ライブラリの入手方法について<br />
 Webブラウザで  
 https://developers.google.com/api-client-library/java/google-oauth-java-client/download  
@@ -23,6 +23,7 @@ https://developers.google.com/api-client-library/java/google-oauth-java-client/d
 |OIDCCallback|エンドユーザの認可が正常終了した場合にIdPからコールバックされるページ。<br />1. アクセストークンの取得<br />2. IdTokenの検証<br />3. UserInfoAPIの実行<br >を行う|
 |OIDCUtil|ユーティリティクラス。at_hash検証用の文字列の作成、公開鍵の取得、UserInfoAPIの呼び出しを行う|
 |OIDCConsts|定数を管理するクラス|
+|OIDCJwk|JWK形式で定義されているIdPの公開鍵を表現するクラス|
 
 各クラスのメソッドの解説は下記の通りです<br />
 1. OIDCIndex#doGetメソッド<br />
@@ -102,31 +103,23 @@ public static String getAtHash(String accessToken) {
     return Base64.encodeBase64URLSafeString(hashedbyteshalf);
 }
 ```
-4. OIDCUtil#getYConnectPublicKeyメソッド<br />
-Yahoo! ID連携のPublic Keysエンドポイントにアクセスし、IDトークン検証用の公開鍵を取得します。
+4. OIDCUtil#getJwkPublicKeyメソッド<br />
+JWKを後悔しているエンドポイントにアクセスし、IDトークン検証用の公開鍵を取得します。
 公開鍵を別の方法で取得しているのであればこの部分は必要ありません。
 ```java
-public static PublicKey getYConnectPublicKey(String kid) throws IOException, NoSuchAlgorithmException, InvalidKeySpecException {
+public static PublicKey getJwkPublicKey(String kid) throws IOException, NoSuchAlgorithmException, InvalidKeySpecException {
     //Public Key エンドポイントにアクセス
     URL url = new URL(OIDCConsts.PUBKEY_URL);
     HttpsURLConnection conn = (HttpsURLConnection)url.openConnection();
 
     if(conn.getResponseCode() == HttpsURLConnection.HTTP_OK) {
-        //JSON形式で返却されるのパースする
+        //JSON形式で返却される値をパースする
         JsonParser parser = new JsonParser();
         JsonObject obj = parser.parse(new InputStreamReader(conn.getInputStream())).getAsJsonObject();
 
-        //kidに対応する公開鍵文字列を取得する
-        String pubkeystr = obj.get(kid).getAsString();
-
-        KeyFactory kf = KeyFactory.getInstance("RSA");
-
-        //公開鍵文字列に含まれる余分な文字列を削除する
-        pubkeystr = pubkeystr.replaceAll("\\n", "").replace("-----BEGIN PUBLIC KEY-----", "").replace("-----END PUBLIC KEY-----", "");
-
-        //PublicKeyインスタンスを生成する
-        X509EncodedKeySpec keySpecX509 = new X509EncodedKeySpec(Base64.decodeBase64(pubkeystr));
-        PublicKey pubKey = (PublicKey) kf.generatePublic(keySpecX509);
+        //Jwk形式の値から公開鍵を生成する
+        OIDCJwk jwk = new OIDCJwk(obj);
+        PublicKey pubKey = jwk.getKey(jwk.getKidArray()[0]);
 
         return pubKey;
     }
@@ -136,7 +129,7 @@ public static PublicKey getYConnectPublicKey(String kid) throws IOException, NoS
 }
 ```
 5. OIDCUtil#getUserInfoメソッド<br />
-Yahoo! ID連携の属性取得APIにアクセスするメソッド。下記コメントにある通り、Authorizationヘッダに、Bearerトークン形式でアクセストークンを設定する必要があります。
+OpenAMの属性取得APIにアクセスするメソッド。下記コメントにある通り、Authorizationヘッダに、Bearerトークン形式でアクセストークンを設定する必要があります。
 ```java
 public static String getUserInfo(String accessToken) throws IOException {
     URL url = new URL(OIDCConsts.USER_INFO_API_URL);
