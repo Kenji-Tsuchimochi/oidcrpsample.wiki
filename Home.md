@@ -104,7 +104,7 @@ public static String getAtHash(String accessToken) {
 }
 ```
 4. OIDCUtil#getJwkPublicKeyメソッド<br />
-JWKを後悔しているエンドポイントにアクセスし、IDトークン検証用の公開鍵を取得します。
+JWKを公開しているエンドポイントにアクセスし、IDトークン検証用の公開鍵を取得します。
 公開鍵を別の方法で取得しているのであればこの部分は必要ありません。
 ```java
 public static PublicKey getJwkPublicKey(String kid) throws IOException, NoSuchAlgorithmException, InvalidKeySpecException {
